@@ -1,0 +1,16 @@
+{
+  "name": "Pengingat Berhenti Merokok",
+  "short_name": "Berhenti Rokok",
+  "description": "Hitung hari bebas rokok, pengingat harian, dan latihan napas saat ingin merokok.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#1f6b4c",
+  "lang": "id",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

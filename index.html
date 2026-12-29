@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6b4c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Berhenti Rokok">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<title>Pengingat Berhenti Merokok</title>
+<meta name="claude:search" content="Aplikasi gratis dan mudah diakses untuk berhenti merokok. Hitung hari bebas rokok, uang yang dihemat, pengingat harian, dan latihan napas saat ingin merokok. Bisa dibuka di HP tanpa instal.">
+<style>
+:root{--bg:#ffffff;--card:#f2f6f3;--text:#111a15;--muted:#33423a;--accent:#1f6b4c;--accent-text:#ffffff;--danger:#9b2c1a;--line:#b9c7bf;--focus:#f5b400;--fs:18px;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0d120f;--card:#18211c;--text:#f2f7f4;--muted:#c4d3cb;--accent:#4fc08f;--accent-text:#0d120f;--danger:#ff9a85;--line:#3d4e45;--focus:#ffd34d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d120f;--card:#18211c;--text:#f2f7f4;--muted:#c4d3cb;--accent:#4fc08f;--accent-text:#0d120f;--danger:#ff9a85;--line:#3d4e45;--focus:#ffd34d;color-scheme:dark}
+:root{box-sizing:border-box;font-size:var(--fs);padding-top:env(safe-area-inset-top,0px)}
+html.fs-big{--fs:22px}
+html.fs-xl{--fs:26px}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6;min-height:100vh;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--accent-text);padding:12px;z-index:20}
+.skip:focus{left:8px}
+.wrap{max-width:600px;margin:0 auto;padding:16px}
+h1{font-size:1.6em;margin:8px 0 4px;line-height:1.25}
+h2{font-size:1.25em;margin:0 0 10px}
+p{margin:.4em 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.muted{color:var(--muted)}
+.big-num{font-size:2.6em;font-weight:800;color:var(--accent);line-height:1.1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:1.3em}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=number],input[type=date],input[type=time]{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+button,.btn{font:inherit;font-weight:700;min-height:52px;min-width:52px;border:0;border-radius:12px;padding:12px 18px;background:var(--accent);color:var(--accent-text);cursor:pointer;margin-top:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button.wide{display:flex;width:100%}
+button.ghost{background:transparent;color:var(--text);border:2px solid var(--line)}
+button.danger{background:var(--danger);color:#fff}
+button.sos{background:var(--danger);color:#fff;font-size:1.2em;min-height:72px;margin-top:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.row>*{flex:1 1 140px}
+.ms{padding:10px 0;border-bottom:2px solid var(--line)}
+.ms:last-child{border-bottom:0}
+.done{color:var(--accent);font-weight:700}
+.todo{color:var(--muted)}
+.rem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:2px solid var(--line)}
+.warn{border-color:var(--danger)}
+.hidden{display:none !important}
+#banner{position:fixed;left:0;right:0;top:0;background:var(--accent);color:var(--accent-text);padding:14px 16px;display:none;z-index:9;text-align:center;font-weight:700}
+#banner button{background:var(--bg);color:var(--text);margin:0 0 0 10px;min-height:44px}
+#breath{min-height:170px;width:170px;max-width:70vw;aspect-ratio:1;border-radius:50%;margin:16px auto;display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--accent-text);font-weight:700;text-align:center;padding:12px;white-space:pre-line;transition:transform 3.8s ease-in-out;transform:scale(.85)}
+@media (prefers-reduced-motion: reduce){#breath{transition:none}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom,0px);z-index:8}
+nav.tabs button{margin:0;border-radius:0;background:transparent;color:var(--text);min-height:72px;flex-direction:column;font-size:.95em}
+nav.tabs button[aria-current="page"]{color:var(--accent);text-decoration:underline;text-underline-offset:6px}
+ul{padding-left:22px}
+li{margin:6px 0}
+.install ol{padding-left:22px}
+.sizes button{min-height:48px}
+.sizes button[aria-pressed="true"]{outline:3px solid var(--focus)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke isi halaman</a>
+<div id="banner" role="status" aria-live="polite"><span id="bannerText"></span><button id="bannerClose">Oke</button></div>
+
+<main id="main" class="wrap">
+
+  <!-- BERANDA -->
+  <section id="page-home" aria-label="Beranda">
+    <h1>Berhenti Merokok</h1>
+    <p class="muted">Satu hari sekali, kamu bisa.</p>
+
+    <div class="card" aria-live="polite">
+      <h2>Kamu sudah bebas rokok</h2>
+      <div class="big-num" id="days">Belum diatur</div>
+      <p class="muted" id="daysSub">Atur tanggal mulai di menu Pengaturan.</p>
+      <div class="grid2" style="margin-top:12px">
+        <div class="stat">Batang tidak dihisap<b id="cigs">0</b></div>
+        <div class="stat">Uang dihemat<b id="money">Rp 0</b></div>
+      </div>
+    </div>
+
+    <button class="sos wide" id="sosBtn" aria-controls="page-sos">Saya ingin merokok sekarang</button>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Tonggak kesehatan</h2>
+      <div id="milestones"></div>
+    </div>
+  </section>
+
+  <!-- BANTUAN -->
+  <section id="page-sos" class="hidden" aria-label="Bantuan saat ingin merokok">
+    <h1>Tahan sebentar</h1>
+    <p>Godaan biasanya hilang dalam 3 menit. Ikuti napas di bawah ini.</p>
+
+    <div class="card">
+      <div id="breath" aria-live="assertive">Siap?</div>
+      <button class="wide" id="breathBtn">Mulai latihan napas 3 menit</button>
+      <button class="wide ghost hidden" id="breathStop">Berhenti latihan</button>
+      <label><input type="checkbox" id="voiceToggle" style="width:22px;height:22px;vertical-align:middle"> Bacakan petunjuk napas dengan suara</label>
+    </div>
+
+    <div class="card">
+      <h2>Yang bisa kamu lakukan sekarang</h2>
+      <ul>
+        <li>Minum air putih perlahan.</li>
+        <li>Pindah ke ruangan lain atau keluar sebentar.</li>
+        <li>Kunyah permen karet tanpa gula, atau makan buah.</li>
+        <li>Telepon atau chat orang yang mendukung kamu.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <p>Jumlah godaan hari ini: <b id="cravingCount">0</b></p>
+      <button class="wide" id="logCraving">Catat: saya tergoda hari ini</button>
+    </div>
+
+    <div class="card warn">
+      <h2>Sudah terlanjur merokok?</h2>
+      <p class="muted">Itu bukan akhir. Catat, lalu mulai lagi sekarang.</p>
+      <button class="wide danger" id="slipBtn">Saya merokok lagi</button>
+      <div id="slipConfirm" class="hidden" style="margin-top:10px">
+        <p>Yakin mau mencatat ini dan mulai hitungan baru dari sekarang?</p>
+        <button id="slipYes">Ya, mulai lagi</button>
+        <button id="slipNo" class="ghost">Batal</button>
+      </div>
+      <p class="muted" id="slipCount"></p>
+    </div>
+
+    <button class="wide ghost" data-go="home">Kembali ke beranda</button>
+  </section>
+
+  <!-- PENGINGAT -->
+  <section id="page-remind" class="hidden" aria-label="Pengingat">
+    <h1>Pengingat harian</h1>
+    <p>Pengingat berbunyi saat halaman ini sedang terbuka di HP atau komputer kamu.</p>
+    <div class="card">
+      <label for="remTime">Jam pengingat</label>
+      <input type="time" id="remTime" value="08:00">
+      <label for="remLabel">Pesan pengingat</label>
+      <input type="text" id="remLabel" placeholder="Contoh: Minum air putih" maxlength="80">
+      <button class="wide" id="addRem">Tambah pengingat</button>
+    </div>
+    <div class="card">
+      <h2>Daftar pengingat</h2>
+      <div id="remList"></div>
+    </div>
+  </section>
+
+  <!-- PENGATURAN -->
+  <section id="page-settings" class="hidden" aria-label="Pengaturan">
+    <h1>Pengaturan</h1>
+
+    <div class="card">
+      <label for="qDate">Tanggal mulai berhenti</label>
+      <input type="date" id="qDate">
+      <label for="cpd">Batang rokok per hari</label>
+      <input type="number" id="cpd" min="1" inputmode="numeric" value="20">
+      <label for="pack">Batang per bungkus</label>
+      <input type="number" id="pack" min="1" inputmode="numeric" value="12">
+      <label for="price">Harga per bungkus (Rp)</label>
+      <input type="number" id="price" min="0" inputmode="numeric" value="30000">
+      <button class="wide" id="saveSetup">Simpan pengaturan</button>
+    </div>
+
+    <div class="card">
+      <h2>Ukuran tulisan</h2>
+      <div class="row sizes" role="group" aria-label="Ukuran tulisan">
+        <button class="ghost" data-fs="" aria-pressed="true">Biasa</button>
+        <button class="ghost" data-fs="fs-big" aria-pressed="false">Besar</button>
+        <button class="ghost" data-fs="fs-xl" aria-pressed="false">Sangat besar</button>
+      </div>
+    </div>
+
+    <div class="card install">
+      <h2>Pasang di layar utama HP</h2>
+      <p>Tidak perlu unduh dari toko aplikasi. Cukup simpan halaman ini:</p>
+      <ol>
+        <li><b>Android (Chrome):</b> tekan menu titik tiga, lalu pilih "Tambahkan ke layar utama".</li>
+        <li><b>iPhone (Safari):</b> tekan tombol Bagikan, lalu pilih "Tambah ke Layar Utama".</li>
+      </ol>
+      <p class="muted">Data tersimpan hanya di perangkat ini. Jika pindah HP, atur ulang tanggal mulai.</p>
+    </div>
+
+    <div class="card warn">
+      <h2>Catatan kesehatan</h2>
+      <p class="muted">Perokok berat biasanya mengalami gejala putus nikotin, seperti mudah marah, sulit tidur, dan ngidam kuat, selama 2 sampai 4 minggu. Jika gejala berat, konsultasikan ke dokter atau puskesmas. Terapi pengganti nikotin dapat membantu.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Menu utama">
+  <button data-go="home" aria-current="page">Beranda</button>
+  <button data-go="remind">Pengingat</button>
+  <button data-go="settings">Pengaturan</button>
+</nav>
+
+<script>
+(function(){
+  var KEY = 'pengingat-berhenti-merokok-v2';
+  var S = { quitDate: null, cpd: 20, pack: 12, price: 30000, reminders: [], slips: [], cravings: [], fs: '', voice: false };
+  var lastFired = '';
+  var breathTimer = null, breathRunning = false, phaseIdx = 0, endAt = 0;
+
+  function load(){ try { var r = localStorage.getItem(KEY); if (r) Object.assign(S, JSON.parse(r)); } catch(e){} }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+  function $(id){ return document.getElementById(id); }
+  function esc(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function todayStr(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function hoursSince(){ return S.quitDate ? Math.max(0, (Date.now() - new Date(S.quitDate).getTime()) / 3600000) : 0; }
+
+  function speak(t){
+    if (!S.voice || !('speechSynthesis' in window)) return;
+    try { var u = new SpeechSynthesisUtterance(t); u.lang = 'id-ID'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
+  }
+
+  // Navigasi antar halaman
+  var pages = ['home','sos','remind','settings'];
+  function go(name){
+    pages.forEach(function(p){ $('page-' + p).classList.toggle('hidden', p !== name); });
+    document.querySelectorAll('nav.tabs button').forEach(function(b){
+      var active = b.getAttribute('data-go') === name || (name === 'sos' && b.getAttribute('data-go') === 'home');
+      if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    window.scrollTo(0,0);
+    var h = $('page-' + name).querySelector('h1'); if (h) { h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
+  }
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click', function(){ go(b.getAttribute('data-go')); });
+  });
+  $('sosBtn').onclick = function(){ go('sos'); };
+
+  // Ukuran tulisan
+  function applyFs(){
+    document.documentElement.classList.remove('fs-big','fs-xl');
+    if (S.fs) document.documentElement.classList.add(S.fs);
+    document.querySelectorAll('.sizes button').forEach(function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-fs') === S.fs));
+    });
+  }
+  document.querySelectorAll('.sizes button').forEach(function(b){
+    b.onclick = function(){ S.fs = b.getAttribute('data-fs'); save(); applyFs(); };
+  });
+
+  var MILESTONES = [
+    { h: 0.33, t: 'Detak jantung dan tekanan darah mulai normal (20 menit)' },
+    { h: 12, t: 'Kadar karbon monoksida dalam darah kembali normal (12 jam)' },
+    { h: 48, t: 'Indra perasa dan penciuman mulai membaik (2 hari)' },
+    { h: 336, t: 'Sirkulasi darah membaik dan paru-paru makin kuat (2 minggu)' },
+    { h: 720, t: 'Batuk dan sesak napas mulai berkurang (1 bulan)' },
+    { h: 8760, t: 'Risiko penyakit jantung turun sekitar separuhnya (1 tahun)' }
+  ];
+
+  function renderHome(){
+    var h = hoursSince();
+    var days = Math.floor(h / 24);
+    if (!S.quitDate) {
+      $('days').textContent = 'Belum diatur';
+      $('daysSub').textContent = 'Atur tanggal mulai di menu Pengaturan.';
+    } else {
+      $('days').textContent = days >= 1 ? days + ' hari' : Math.floor(h) + ' jam';
+      $('daysSub').textContent = 'sejak ' + new Date(S.quitDate).toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+    }
+    var cigs = Math.floor(h / 24 * S.cpd);
+    $('cigs').textContent = cigs.toLocaleString('id-ID');
+    var money = S.pack > 0 ? (cigs / S.pack) * S.price : 0;
+    $('money').textContent = 'Rp ' + Math.round(money).toLocaleString('id-ID');
+
+    var html = '';
+    MILESTONES.forEach(function(m){
+      var done = h >= m.h;
+      html += '<div class="ms"><span class="' + (done ? 'done' : 'todo') + '">' + (done ? '✔ ' : '○ ') + esc(m.t) + '</span></div>';
+    });
+    $('milestones').innerHTML = html;
+
+    var today = todayStr();
+    $('cravingCount').textContent = S.cravings.filter(function(c){ return c === today; }).length;
+    var s = S.slips.length;
+    $('slipCount').textContent = s ? 'Total tergelincir tercatat: ' + s + ' kali. Setiap kali mulai lagi, kamu makin mengenal pemicumu.' : '';
+  }
+
+  function renderSetup(){
+    $('qDate').value = S.quitDate ? S.quitDate.slice(0,10) : '';
+    $('cpd').value = S.cpd; $('pack').value = S.pack; $('price').value = S.price;
+    $('voiceToggle').checked = !!S.voice;
+  }
+
+  function renderReminders(){
+    var list = S.reminders.map(function(r, i){ return { r: r, i: i }; })
+      .sort(function(a,b){ return a.r.time < b.r.time ? -1 : 1; });
+    if (!list.length) { $('remList').innerHTML = '<p class="muted">Belum ada pengingat.</p>'; return; }
+    $('remList').innerHTML = list.map(function(o){
+      return '<div class="rem"><span><b>' + esc(o.r.time) + '</b><br>' + esc(o.r.label || 'Ingat tujuanmu') + '</span>' +
+        '<button class="ghost" data-del="' + o.i + '" aria-label="Hapus pengingat jam ' + esc(o.r.time) + '">Hapus</button></div>';
+    }).join('');
+  }
+
+  function showBanner(text){
+    $('bannerText').textContent = text;
+    $('banner').style.display = 'block';
+    try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Pengingat Berhenti Merokok', { body: text }); } catch(e){}
+  }
+  $('bannerClose').onclick = function(){ $('banner').style.display = 'none'; };
+
+  // Pengecekan pengingat setiap 20 detik
+  setInterval(function(){
+    var d = new Date();
+    var hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (hm !== lastFired) {
+      S.reminders.forEach(function(r){
+        if (r.time === hm) { lastFired = hm; showBanner(r.label || 'Ingat tujuanmu: tetap bebas rokok hari ini!'); }
+      });
+    }
+    renderHome();
+  }, 20000);
+
+  $('saveSetup').onclick = function(){
+    var v = $('qDate').value;
+    S.quitDate = v ? new Date(v + 'T00:00:00').toISOString() : null;
+    S.cpd = Math.max(1, parseInt($('cpd').value, 10) || 20);
+    S.pack = Math.max(1, parseInt($('pack').value, 10) || 12);
+    S.price = Math.max(0, parseInt($('price').value, 10) || 0);
+    S.voice = $('voiceToggle').checked;
+    save(); renderHome(); showBanner('Pengaturan tersimpan.');
+  };
+  $('voiceToggle').onchange = function(){ S.voice = $('voiceToggle').checked; save(); };
+
+  $('addRem').onclick = function(){
+    var t = $('remTime').value;
+    if (!t) return;
+    S.reminders.push({ time: t, label: $('remLabel').value.trim() });
+    $('remLabel').value = '';
+    save(); renderReminders(); showBanner('Pengingat ditambahkan.');
+  };
+  $('remList').onclick = function(e){
+    var i = e.target.getAttribute('data-del');
+    if (i === null) return;
+    S.reminders.splice(parseInt(i,10), 1);
+    save(); renderReminders();
+  };
+
+  $('logCraving').onclick = function(){
+    S.cravings.push(todayStr()); save(); renderHome();
+    showBanner('Tercatat. Kamu berhasil menghadapi godaan.');
+  };
+
+  $('slipBtn').onclick = function(){ $('slipConfirm').classList.remove('hidden'); $('slipYes').focus(); };
+  $('slipNo').onclick = function(){ $('slipConfirm').classList.add('hidden'); };
+  $('slipYes').onclick = function(){
+    S.slips.push(new Date().toISOString());
+    S.quitDate = new Date().toISOString();
+    $('slipConfirm').classList.add('hidden');
+    save(); renderSetup(); renderHome();
+    showBanner('Tidak apa-apa. Hitungan baru dimulai sekarang. Lanjutkan!');
+  };
+
+  var phases = [
+    { label: 'Tarik napas\n4 detik', scale: 1.25, ms: 4000, say: 'Tarik napas' },
+    { label: 'Tahan\n4 detik', scale: 1.25, ms: 4000, say: 'Tahan' },
+    { label: 'Buang napas\n4 detik', scale: 0.85, ms: 4000, say: 'Buang napas' },
+    { label: 'Tahan\n4 detik', scale: 0.85, ms: 4000, say: 'Tahan' }
+  ];
+
+  function stepBreath(){
+    if (!breathRunning) return;
+    if (Date.now() >= endAt) { stopBreath(true); return; }
+    var p = phases[phaseIdx % phases.length];
+    var el = $('breath');
+    el.textContent = p.label;
+    el.style.transform = 'scale(' + p.scale + ')';
+    speak(p.say);
+    phaseIdx++;
+    breathTimer = setTimeout(stepBreath, p.ms);
+  }
+  function startBreath(){
+    breathRunning = true; phaseIdx = 0; endAt = Date.now() + 180000;
+    $('breathBtn').classList.add('hidden');
+    $('breathStop').classList.remove('hidden');
+    speak('Mulai. Ikuti irama napas ini.');
+    stepBreath();
+  }
+  function stopBreath(finished){
+    breathRunning = false;
+    clearTimeout(breathTimer);
+    $('breathBtn').classList.remove('hidden');
+    $('breathStop').classList.add('hidden');
+    $('breath').style.transform = 'scale(.85)';
+    $('breath').textContent = finished ? 'Bagus! Kamu melewati godaan ini.' : 'Siap?';
+    if (finished) { speak('Bagus. Kamu berhasil.'); showBanner('Kamu berhasil melewati godaan. Catat juga di bawah.'); }
+  }
+  $('breathBtn').onclick = startBreath;
+  $('breathStop').onclick = function(){ stopBreath(false); };
+
+  load();
+  applyFs();
+  renderSetup();
+  renderHome();
+  renderReminders();
+})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
+</body>
+</html>
