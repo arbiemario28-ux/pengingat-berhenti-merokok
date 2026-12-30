@@ -1,16 +1,26 @@
 {
-  "name": "Pengingat Berhenti Merokok",
-  "short_name": "Berhenti Rokok",
-  "description": "Hitung hari bebas rokok, pengingat harian, dan latihan napas saat ingin merokok.",
+  "name": "Nafas Baru",
+  "short_name": "Nafas Baru",
+  "description": "Aplikasi gratis untuk berhenti merokok: waktu bebas rokok, diary, latihan napas, dan misi harian.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#1f6b4c",
+  "background_color": "#d6edfa",
+  "theme_color": "#d6edfa",
   "lang": "id",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
